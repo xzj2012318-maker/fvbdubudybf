@@ -84,6 +84,28 @@ html, body {
 }
 .hidden { display: none !important; }
 
+/* ---------- 触摸启动层（移动端需手势才能调摄像头；仅失败时显示） ---------- */
+#tapLayer {
+  position: fixed; inset: 0;
+  z-index: 7;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tap-dot {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.12);
+  animation: tapPulse 1.6s infinite ease-in-out;
+}
+@keyframes tapPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.6; }
+  50%      { transform: scale(1.1); opacity: 1; }
+}
+
 /* ---------- 指尖文字 ---------- */
 .finger-label {
   position: absolute;

@@ -1,5 +1,6 @@
 // i love s2u 💗 — 摄像头手指文字跟随 + 手势触发语音（双手版）
-import { FilesetResolver, HandLandmarker } from './vendor/vision_bundle.mjs';
+// 所有资源平铺根目录（GitHub Pages 友好）
+import { FilesetResolver, HandLandmarker } from './vision_bundle.mjs';
 
 const video = document.getElementById('cam');
 const overlay = document.getElementById('overlay');
@@ -33,10 +34,10 @@ const handState = new Map();   // handIdx -> { ring: bool, middle: bool }
 
 // ---------- 声音（预生成音频文件：多端一致、零延迟、无浏览器 TTS 限制） ----------
 const SOUNDS = {
-  'I love': 'sounds/i_love.wav',
-  '哈秋':   'sounds/haqiu.wav',
-  'very':   'sounds/very.wav',
-  'much':   'sounds/much.wav',
+  'I love': 'i_love.wav',
+  '哈秋':   'haqiu.wav',
+  'very':   'very.wav',
+  'much':   'much.wav',
 };
 const players = {};
 for (const k in SOUNDS) {
@@ -210,9 +211,9 @@ function loop() {
 async function loadModel() {
   loadingDot.classList.remove('hidden');
   try {
-    const vision = await FilesetResolver.forVisionTasks('./vendor/');
+    const vision = await FilesetResolver.forVisionTasks('./');
     const opts = {
-      baseOptions: { modelAssetPath: './vendor/hand_landmarker.task', delegate: 'GPU' },
+      baseOptions: { modelAssetPath: './hand_landmarker.task', delegate: 'GPU' },
       runningMode: 'VIDEO',
       numHands: 2,
       minHandDetectionConfidence: 0.7,
@@ -237,7 +238,8 @@ async function loadModel() {
   }
 }
 
-// ---------- 自动启动（无需点击，页面加载即调取摄像头） ----------
+// ---------- 自动启动（页面加载即尝试调取摄像头；失败时显示触摸层，点屏幕重试） ----------
+const tapLayer = document.getElementById('tapLayer');
 let starting = false;
 async function start() {
   if (starting) return;
@@ -260,15 +262,22 @@ async function start() {
     loop();
   } catch (e) {
     console.error(e);
-    errBox.textContent = (e && e.message ? e.message : e) || '摄像头开启失败';
-    errBox.classList.remove('hidden');
-    retryBtn.classList.remove('hidden');
+    // 自动请求被拒（移动端需用户手势）：显示触摸层，点屏幕重试
+    tapLayer.classList.remove('hidden');
   } finally {
     loadingDot.classList.add('hidden');
     starting = false;
   }
 }
 
+function tapStart() {
+  tapLayer.classList.add('hidden');
+  unlockAudio();
+  start();
+}
+
 // 页面加载完成即自动调取摄像头
 window.addEventListener('load', start);
+tapLayer.addEventListener('click', tapStart);
+tapLayer.addEventListener('touchstart', tapStart, { passive: true });
 retryBtn.addEventListener('click', start);
